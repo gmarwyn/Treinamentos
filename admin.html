@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel Admin — Tommasi Ambiental</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --ink: #0d1117;
+    --green: #00C48C;
+    --green-dark: #009e72;
+    --green-muted: rgba(0,196,140,0.1);
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --border: rgba(255,255,255,0.08);
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --amber: #f0a500;
+    --danger: #f85149;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--ink); color: var(--text); min-height: 100vh; }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 40% at 5% 0%, rgba(0,196,140,0.1) 0%, transparent 55%);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* Layout */
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; position: relative; z-index: 1; }
+
+  /* Sidebar */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  .sidebar-brand { }
+  .brand-mark {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 4px;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--green);
+    box-shadow: 0 0 8px rgba(0,196,140,0.6);
+  }
+  .brand-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--text);
+  }
+  .brand-sub { font-size: 11px; color: var(--muted); padding-left: 20px; }
+
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 8px;
+    font-size: 13px; font-weight: 500; color: var(--muted);
+    cursor: pointer; transition: all 0.15s; text-decoration: none;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--green-muted); color: var(--green); }
+  .nav-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+  .sidebar-stats { }
+  .stat-title { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .stat-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .stat-item:last-child { border-bottom: none; }
+  .stat-label { color: var(--muted); }
+  .stat-val { font-weight: 600; color: var(--text); }
+
+  /* Main */
+  .main { padding: 32px; overflow-y: auto; }
+
+  .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; gap: 20px; flex-wrap: wrap; }
+  .page-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+  .page-sub { font-size: 13px; color: var(--muted); }
+
+  .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    letter-spacing: 0.3px;
+  }
+  .btn-primary { background: var(--green); color: var(--ink); }
+  .btn-primary:hover { background: #00d99a; box-shadow: 0 4px 16px rgba(0,196,140,0.3); }
+  .btn-ghost { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .btn-ghost:hover { background: var(--surface2); }
+  .btn-danger { background: rgba(248,81,73,0.1); border: 1px solid rgba(248,81,73,0.3); color: var(--danger); }
+  .btn-danger:hover { background: rgba(248,81,73,0.2); }
+  .btn svg { width: 14px; height: 14px; }
+
+  /* Cards */
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .card-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 8px; }
+  .card-val { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; color: var(--text); }
+  .card-val.green { color: var(--green); }
+  .card-val.amber { color: var(--amber); }
+
+  /* Config section */
+  .section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 20px; overflow: hidden; }
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .section-header-left { display: flex; align-items: center; gap: 10px; }
+  .sh-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .section-title { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+  .section-body { padding: 20px; }
+  .section-body.hidden { display: none; }
+
+  /* Form fields */
+  .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field-full { grid-column: 1 / -1; }
+  .field { }
+  .field label { display: block; font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 7px; }
+  .field input, .field select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--green); }
+  .field select { -webkit-appearance: none; appearance: none; }
+  .field select option { background: #1c2128; }
+
+  /* URL display */
+  .url-row {
+    display: flex; gap: 10px; align-items: center;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 14px;
+  }
+  .url-text { font-family: 'Syne', sans-serif; font-size: 12px; color: var(--green); flex: 1; word-break: break-all; }
+  .copy-btn {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    padding: 4px; border-radius: 6px; transition: color 0.15s, background 0.15s;
+    flex-shrink: 0;
+  }
+  .copy-btn:hover { color: var(--green); background: var(--green-muted); }
+
+  /* QR */
+  #qr-mini { width: 80px; height: 80px; flex-shrink: 0; background: white; border-radius: 8px; padding: 4px; display: flex; align-items: center; justify-content: center; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { padding: 10px 14px; text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  tbody td { padding: 12px 14px; vertical-align: middle; }
+  .td-name { font-weight: 600; color: var(--text); }
+  .td-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+  .badge-green { background: rgba(0,196,140,0.12); color: var(--green); }
+  .badge-muted { background: var(--surface2); color: var(--muted); }
+  .empty-state { text-align: center; padding: 48px 20px; color: var(--muted); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 13px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 100;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.green { border-color: rgba(0,196,140,0.4); color: var(--green); }
+
+  /* PDF PREVIEW — hidden, used for generation */
+  #pdf-content {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    width: 794px;
+    background: white;
+    font-family: 'Inter', sans-serif;
+    color: #1a1a1a;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+  .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+  .step-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 24px; }
+  .step { display: flex; gap: 14px; align-items: flex-start; }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%; background: var(--green);
+    color: var(--ink); font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .step-body { font-size: 13px; line-height: 1.6; color: var(--text); }
+  .step-body strong { color: #fff; }
+  .step-body a { color: var(--green); }
+
+  .callout {
+    background: var(--green-muted);
+    border: 1px solid rgba(0,196,140,0.2);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .main { padding: 20px; }
+    .fields-grid { grid-template-columns: 1fr; }
+    .field-full { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-mark">
+        <div class="brand-dot"></div>
+        <div class="brand-name">Tommasi</div>
+      </div>
+      <div class="brand-sub">Sistema de Treinamentos</div>
+    </div>
+
+    <nav class="nav">
+      <a class="nav-item active" href="#">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h5v5H2zm7 0h5v5H9zM2 9h5v5H2zm7 0h5v5H9z"/></svg>
+        Painel
+      </a>
+      <a class="nav-item" href="form.html" target="_blank">
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zM0 8a8 8 0 1116 0A8 8 0 010 8z"/><path d="M8 4a.5.5 0 01.5.5v3h3a.5.5 0 010 1h-3v3a.5.5 0 01-1 0v-3h-3a.5.5 0 010-1h3v-3A.5.5 0 018 4z"/></svg>
+        Abrir formulário
+      </a>
+    </nav>
+
+    <div class="sidebar-stats">
+      <div class="stat-title">Sessão atual</div>
+      <div class="stat-item"><span class="stat-label">Registros</span><span class="stat-val" id="sb-count">0</span></div>
+      <div class="stat-item"><span class="stat-label">Treinamento</span><span class="stat-val" id="sb-tipo">—</span></div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Painel administrativo</div>
+        <div class="page-sub">Configure o treinamento, acompanhe presenças e gere o PDF para assinatura no Gov.br</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-ghost" onclick="openGovBrModal()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 1v6m0 0l-2-2m2 2l2-2M1 10v1a2 2 0 002 2h8a2 2 0 002-2v-1"/></svg>
+          Como assinar no Gov.br
+        </button>
+        <button class="btn btn-primary" onclick="gerarPDF()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="1" width="10" height="12" rx="1.5"/><path d="M5 5h4M5 8h4M5 11h2"/></svg>
+          Gerar PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-label">Presenças registradas</div>
+        <div class="card-val green" id="stat-count">0</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Tipo de documento</div>
+        <div class="card-val" id="stat-tipo" style="font-size:16px;padding-top:6px">—</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Data do treinamento</div>
+        <div class="card-val" id="stat-data" style="font-size:18px;padding-top:4px">—</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Status</div>
+        <div class="card-val amber" id="stat-status" style="font-size:15px;padding-top:6px">Coletando</div>
+      </div>
+    </div>
+
+    <!-- Config section -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection('cfg')">
+        <div class="section-header-left">
+          <div class="sh-dot"></div>
+          <div class="section-title">Configurar treinamento / QR Code</div>
+        </div>
+        <span id="cfg-arrow" style="color:var(--muted);font-size:18px;">›</span>
+      </div>
+      <div class="section-body" id="cfg-body">
+        <div class="fields-grid">
+          <div class="field">
+            <label>Tipo de documento</label>
+            <select id="cfg-tipo" onchange="updateURL()">
+              <option value="FO-SS-009">FO-SS-009 — Diálogo de Saúde e Segurança</option>
+              <option value="FO-UGQ-097">FO-UGQ-097 — Registro de Treinamento</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Revisão</label>
+            <input type="text" id="cfg-rev" value="Rev. 2" oninput="updateURL()">
+          </div>
+          <div class="field field-full">
+            <label>Tema / Assunto</label>
+            <input type="text" id="cfg-tema" value="Operação da Autoclave — INT-ANL-028" oninput="updateURL()">
+          </div>
+          <div class="field">
+            <label>Data</label>
+            <input type="date" id="cfg-data" oninput="updateURL()">
+          </div>
+          <div class="field">
+            <label>Hora de início</label>
+            <input type="time" id="cfg-hora" value="08:20" oninput="updateURL()">
+          </div>
+          <div class="field">
+            <label>Setor</label>
+            <input type="text" id="cfg-setor" value="Laboratório" oninput="updateURL()">
+          </div>
+          <div class="field">
+            <label>Responsável</label>
+            <input type="text" id="cfg-resp" value="Marwyn Gomes" oninput="updateURL()">
+          </div>
+        </div>
+        <div class="url-row">
+          <div id="qr-mini"></div>
+          <div class="url-text" id="url-display">—</div>
+          <button class="copy-btn" onclick="copyURL()" title="Copiar link">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M3 10H2a1 1 0 01-1-1V2a1 1 0 011-1h7a1 1 0 011 1v1"/></svg>
+          </button>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="updateURL()">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 7a5 5 0 1110 0A5 5 0 012 7zM7 4v3l2 2"/></svg>
+            Atualizar QR Code
+          </button>
+          <button class="btn btn-ghost" onclick="printQR()">Imprimir QR Code</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Registrations table -->
+    <div class="section">
+      <div class="section-header" onclick="toggleSection('regs')">
+        <div class="section-header-left">
+          <div class="sh-dot"></div>
+          <div class="section-title">Presenças registradas</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span id="regs-count-badge" class="badge badge-green">0</span>
+          <button class="btn btn-danger" style="padding:6px 12px;font-size:12px;" onclick="event.stopPropagation();limparRegistros()">Limpar</button>
+          <span id="regs-arrow" style="color:var(--muted);font-size:18px;">›</span>
+        </div>
+      </div>
+      <div class="section-body" id="regs-body">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Participante</th>
+                <th>CPF</th>
+                <th>Cargo</th>
+                <th>E-mail</th>
+                <th>Registrado em</th>
+                <th>Ciência</th>
+              </tr>
+            </thead>
+            <tbody id="registros-tbody">
+              <tr>
+                <td colspan="7">
+                  <div class="empty-state">
+                    <div class="empty-icon">📋</div>
+                    <div class="empty-title">Nenhuma presença ainda</div>
+                    <div>Compartilhe o QR Code com os participantes</div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- PDF content (hidden, used for print/PDF generation) -->
+<div id="pdf-content" style="display:none;">
+  <!-- Preenchido via JS -->
+</div>
+
+<!-- Modal Gov.br -->
+<div class="modal-overlay" id="govbr-modal">
+  <div class="modal">
+    <div class="modal-title">Como assinar o PDF no Gov.br</div>
+    <div class="modal-sub">Assinatura eletrônica qualificada — gratuita e com a maior validade jurídica do Brasil</div>
+
+    <div class="callout">
+      A assinatura Gov.br (nível Prata ou Ouro) usa certificado ICP-Brasil, equivalente à firma reconhecida em cartório, e é <strong>totalmente gratuita</strong>.
+    </div>
+
+    <div class="step-list">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">Clique em <strong>"Gerar PDF"</strong> no painel e salve o arquivo no seu computador.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">Acesse <a href="https://assinador.iti.br" target="_blank">assinador.iti.br</a> — o assinador oficial do governo federal.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">Faça login com sua conta <strong>Gov.br nível Prata ou Ouro</strong>. Se ainda não tem esse nível, acesse gov.br e eleve sua conta pelo reconhecimento facial ou biometria do banco.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">Clique em <strong>"Assinar documento"</strong>, faça upload do PDF gerado e confirme a assinatura.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">Baixe o PDF assinado. Ele terá um <strong>carimbo de assinatura digital</strong> visível e verificável em qualquer leitor de PDF. Archive no sistema da qualidade.</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+      <button class="btn btn-ghost" onclick="closeGovBrModal()">Fechar</button>
+      <a href="https://assinador.iti.br" target="_blank" class="btn btn-primary" style="text-decoration:none;">Abrir assinador.iti.br</a>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'registros_treinamento';
+let qrInstance = null;
+
+function getRegistros() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch(e) { return []; }
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('cfg-data').value = new Date().toISOString().split('T')[0];
+  updateURL();
+  renderTable();
+
+  // Poll for new registrations every 5 seconds
+  setInterval(() => { renderTable(); }, 5000);
+});
+
+// ─── SECTION TOGGLE ─────────────────────────────────────────────────────────
+function toggleSection(id) {
+  const body = document.getElementById(id + '-body');
+  const arrow = document.getElementById(id + '-arrow');
+  body.classList.toggle('hidden');
+  arrow.textContent = body.classList.contains('hidden') ? '›' : '⌄';
+}
+
+// ─── URL + QR ────────────────────────────────────────────────────────────────
+function getFormURL() {
+  const base = window.location.href.replace('admin.html', 'form.html');
+  const tipo = document.getElementById('cfg-tipo').value;
+  const rev  = encodeURIComponent(document.getElementById('cfg-rev').value);
+  const tema = encodeURIComponent(document.getElementById('cfg-tema').value);
+  const data = document.getElementById('cfg-data').value.split('-').reverse().join('/');
+  const hora = document.getElementById('cfg-hora').value;
+  const setor= encodeURIComponent(document.getElementById('cfg-setor').value);
+  const resp = encodeURIComponent(document.getElementById('cfg-resp').value);
+  return `${base}?tipo=${tipo}&rev=${rev}&tema=${tema}&data=${data}&hora=${hora}&setor=${setor}&resp=${resp}`;
+}
+
+function updateURL() {
+  const url = getFormURL();
+  document.getElementById('url-display').textContent = url;
+
+  // Update sidebar
+  document.getElementById('sb-tipo').textContent = document.getElementById('cfg-tipo').value;
+
+  // Update stats
+  document.getElementById('stat-tipo').textContent = document.getElementById('cfg-tipo').value;
+  const dateParts = document.getElementById('cfg-data').value.split('-');
+  if (dateParts.length === 3) document.getElementById('stat-data').textContent = dateParts[2]+'/'+dateParts[1]+'/'+dateParts[0];
+
+  // Generate QR
+  const qrEl = document.getElementById('qr-mini');
+  qrEl.innerHTML = '';
+  try {
+    new QRCode(qrEl, { text: url, width: 72, height: 72, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  } catch(e) {}
+}
+
+function copyURL() {
+  const url = document.getElementById('url-display').textContent;
+  navigator.clipboard.writeText(url).then(() => showToast('Link copiado!', 'green'));
+}
+
+function printQR() {
+  const url = getFormURL();
+  const tipo = document.getElementById('cfg-tipo').value;
+  const tema = document.getElementById('cfg-tema').value;
+  const data = document.getElementById('cfg-data').value.split('-').reverse().join('/');
+  const hora = document.getElementById('cfg-hora').value;
+  const resp = document.getElementById('cfg-resp').value;
+  const setor= document.getElementById('cfg-setor').value;
+
+  const win = window.open('', '_blank', 'width=794,height=600');
+  win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Inter',sans-serif;background:#0d1117;color:#e6edf3;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px;}
+    .card{background:#161b22;border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:48px;max-width:600px;width:100%;text-align:center;}
+    .company{font-family:'Syne',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:#00C48C;margin-bottom:24px;}
+    .tipo{display:inline-block;background:rgba(0,196,140,0.1);color:#00C48C;font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:5px 16px;border-radius:20px;margin-bottom:20px;}
+    .tema{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:24px;line-height:1.3;}
+    .meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:36px;text-align:left;background:#1c2128;border-radius:12px;padding:20px;}
+    .meta-item .l{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#7d8590;margin-bottom:3px;}
+    .meta-item .v{font-size:14px;font-weight:600;}
+    #qr-print{width:180px;height:180px;margin:0 auto 24px;background:white;border-radius:12px;padding:8px;display:flex;align-items:center;justify-content:center;}
+    .instr{font-size:14px;color:#7d8590;margin-bottom:8px;}
+    .instr strong{color:#e6edf3;}
+    @media print{body{background:white;} .card{background:white;border:2px solid #00C48C;color:#0d1117;} .company,.tipo{color:#009e72;} .meta{background:#f0f9f6;} }
+  </style></head><body>
+  <div class="card">
+    <div class="company">Tommasi Ambiental</div>
+    <div class="tipo">${tipo}</div>
+    <div class="tema">${tema}</div>
+    <div class="meta">
+      <div class="meta-item"><div class="l">Data</div><div class="v">${data}</div></div>
+      <div class="meta-item"><div class="l">Hora</div><div class="v">${hora}</div></div>
+      <div class="meta-item"><div class="l">Setor</div><div class="v">${setor}</div></div>
+      <div class="meta-item"><div class="l">Responsável</div><div class="v">${resp}</div></div>
+    </div>
+    <div id="qr-print"></div>
+    <div class="instr">Aponte a <strong>câmera do celular</strong> para o QR Code</div>
+    <div class="instr">Preencha seus dados e confirme sua presença</div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+  <script>new QRCode(document.getElementById('qr-print'),{text:'${url}',width:164,height:164,colorDark:'#000',colorLight:'#fff',correctLevel:QRCode.CorrectLevel.H});<\/script>
+  </body></html>`);
+  win.document.close();
+  setTimeout(() => win.print(), 1200);
+}
+
+// ─── TABLE ───────────────────────────────────────────────────────────────────
+function renderTable() {
+  const regs = getRegistros();
+  const count = regs.length;
+
+  document.getElementById('stat-count').textContent = count;
+  document.getElementById('sb-count').textContent = count;
+  document.getElementById('regs-count-badge').textContent = count;
+
+  const tbody = document.getElementById('registros-tbody');
+  if (count === 0) {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">Nenhuma presença ainda</div><div>Compartilhe o QR Code com os participantes</div></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = regs.map((r, i) => `
+    <tr>
+      <td style="color:var(--muted);font-size:12px;">${i+1}</td>
+      <td>
+        <div class="td-name">${r.participante.nome}</div>
+      </td>
+      <td><span style="font-family:monospace;font-size:12px;">${r.participante.cpf}</span></td>
+      <td><div class="td-sub">${r.participante.cargo}</div></td>
+      <td><div class="td-sub">${r.participante.email}</div></td>
+      <td style="font-size:12px;color:var(--muted);white-space:nowrap;">${r.timestamp}</td>
+      <td><span class="badge badge-green">✓ Ciente</span></td>
+    </tr>
+  `).join('');
+}
+
+function limparRegistros() {
+  if (!confirm('Tem certeza que deseja limpar todos os registros desta sessão? Esta ação não pode ser desfeita.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  renderTable();
+  showToast('Registros limpos.', '');
+}
+
+// ─── PDF GENERATION ──────────────────────────────────────────────────────────
+function gerarPDF() {
+  const regs = getRegistros();
+  if (regs.length === 0) { showToast('Nenhum registro para gerar PDF.', ''); return; }
+
+  const tipo = document.getElementById('cfg-tipo').value;
+  const rev  = document.getElementById('cfg-rev').value;
+  const tema = document.getElementById('cfg-tema').value;
+  const data = document.getElementById('cfg-data').value.split('-').reverse().join('/');
+  const hora = document.getElementById('cfg-hora').value;
+  const setor= document.getElementById('cfg-setor').value;
+  const resp = document.getElementById('cfg-resp').value;
+  const geradoEm = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+
+  const linhasTabela = regs.map((r, i) => `
+    <tr style="border-bottom:1px solid #e5e7eb;">
+      <td style="padding:9px 12px;font-size:12px;color:#6b7280;width:32px;">${i+1}</td>
+      <td style="padding:9px 12px;font-size:13px;font-weight:600;color:#111827;">${r.participante.nome}</td>
+      <td style="padding:9px 12px;font-size:12px;color:#374151;font-family:monospace;">${r.participante.cpf}</td>
+      <td style="padding:9px 12px;font-size:12px;color:#374151;">${r.participante.cargo}</td>
+      <td style="padding:9px 12px;font-size:12px;color:#374151;">${r.participante.email}</td>
+      <td style="padding:9px 12px;font-size:11px;color:#6b7280;white-space:nowrap;">${r.timestamp}</td>
+      <td style="padding:9px 12px;text-align:center;"><span style="background:#dcfce7;color:#166534;font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;">CIENTE</span></td>
+    </tr>
+  `).join('');
+
+  const pdfHTML = `
+  <div style="font-family:'Inter',sans-serif;color:#111827;background:#fff;padding:48px;width:794px;line-height:1.5;">
+
+    <!-- Header bar -->
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;border-bottom:3px solid #00C48C;padding-bottom:20px;margin-bottom:28px;">
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#00956A;margin-bottom:6px;">Tommasi Ambiental</div>
+        <div style="font-size:22px;font-weight:800;color:#111827;line-height:1.2;max-width:480px;">${tema}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0;">
+        <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:10px 16px;">
+          <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#166534;">${tipo}</div>
+          <div style="font-size:11px;color:#6b7280;margin-top:2px;">${rev} · Página 1/1</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meta info grid -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:16px;background:#f9fafb;border-radius:10px;padding:18px;margin-bottom:28px;">
+      <div>
+        <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;margin-bottom:4px;">Data</div>
+        <div style="font-size:14px;font-weight:700;color:#111827;">${data}</div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;margin-bottom:4px;">Hora de início</div>
+        <div style="font-size:14px;font-weight:700;color:#111827;">${hora}</div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;margin-bottom:4px;">Setor</div>
+        <div style="font-size:14px;font-weight:700;color:#111827;">${setor}</div>
+      </div>
+      <div>
+        <div style="font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;margin-bottom:4px;">Responsável</div>
+        <div style="font-size:14px;font-weight:700;color:#111827;">${resp}</div>
+      </div>
+    </div>
+
+    <!-- Count badge -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div style="font-size:13px;font-weight:700;color:#374151;text-transform:uppercase;letter-spacing:0.5px;">Lista de Presenças</div>
+      <div style="background:#00C48C;color:#fff;font-size:12px;font-weight:700;padding:4px 14px;border-radius:20px;">${regs.length} participante${regs.length !== 1 ? 's' : ''}</div>
+    </div>
+
+    <!-- Table -->
+    <table style="width:100%;border-collapse:collapse;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;font-size:13px;">
+      <thead>
+        <tr style="background:#111827;">
+          <th style="padding:10px 12px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;width:32px;">#</th>
+          <th style="padding:10px 12px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;">Nome</th>
+          <th style="padding:10px 12px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;">CPF</th>
+          <th style="padding:10px 12px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;">Cargo</th>
+          <th style="padding:10px 12px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;">E-mail</th>
+          <th style="padding:10px 12px;text-align:left;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;">Registrado em</th>
+          <th style="padding:10px 12px;text-align:center;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#9ca3af;">Ciência</th>
+        </tr>
+      </thead>
+      <tbody>${linhasTabela}</tbody>
+    </table>
+
+    <!-- Footer -->
+    <div style="margin-top:32px;border-top:1px solid #e5e7eb;padding-top:20px;display:flex;justify-content:space-between;align-items:flex-end;">
+      <div>
+        <div style="font-size:11px;color:#9ca3af;margin-bottom:4px;">Assinatura do responsável pelo treinamento</div>
+        <div style="border-top:1px solid #374151;width:280px;padding-top:6px;font-size:12px;color:#374151;">${resp} · ${data}</div>
+        <div style="font-size:10px;color:#9ca3af;margin-top:8px;">⬆ Assinar digitalmente via assinador.iti.br (Gov.br)</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:10px;color:#9ca3af;margin-bottom:4px;">Documento gerado em</div>
+        <div style="font-size:11px;font-weight:600;color:#374151;">${geradoEm}</div>
+        <div style="font-size:10px;color:#9ca3af;margin-top:4px;">Tommasi Ambiental · Sistema de Treinamentos</div>
+      </div>
+    </div>
+
+    <!-- Rastreabilidade note -->
+    <div style="margin-top:16px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:12px 16px;font-size:11px;color:#166534;line-height:1.6;">
+      <strong>Rastreabilidade:</strong> Cada registro contém nome completo, CPF, cargo, e-mail institucional, timestamp (horário de Brasília), User-Agent do dispositivo e declaração individual de ciência. Registros coletados via sistema web com identificação individual. Documento a ser assinado digitalmente pelo responsável via Gov.br (certificado ICP-Brasil — assinatura eletrônica qualificada).
+    </div>
+  </div>`;
+
+  // Open print window
+  const win = window.open('', '_blank', 'width=900,height=700');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>${tipo}_${data.replace(/\//g,'')}_${tema.replace(/[^a-zA-Z0-9]/g,'_').slice(0,30)}</title>
+  <style>
+    body { margin: 0; background: #f3f4f6; display: flex; justify-content: center; padding: 24px; }
+    .actions { position: fixed; top: 16px; right: 16px; display: flex; gap: 10px; z-index: 100; }
+    .btn-print { background: #00C48C; color: white; border: none; padding: 12px 20px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: sans-serif; }
+    .btn-print:hover { background: #009e72; }
+    @media print { body { background: white; padding: 0; } .actions { display: none; } }
+  </style>
+  </head><body>
+  <div class="actions">
+    <button class="btn-print" onclick="window.print()">⬇ Salvar como PDF (Ctrl+P)</button>
+  </div>
+  ${pdfHTML}
+  </body></html>`);
+  win.document.close();
+  showToast('PDF gerado! Salve como PDF e assine no Gov.br.', 'green');
+}
+
+// ─── MODALS ──────────────────────────────────────────────────────────────────
+function openGovBrModal() { document.getElementById('govbr-modal').classList.add('open'); }
+function closeGovBrModal() { document.getElementById('govbr-modal').classList.remove('open'); }
+document.getElementById('govbr-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeGovBrModal();
+});
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (type ? ' ' + type : '');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>

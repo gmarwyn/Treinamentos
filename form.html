@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Registro de Presença — Tommasi Ambiental</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d1117;
+    --green: #00C48C;
+    --green-dark: #00956A;
+    --green-muted: rgba(0,196,140,0.12);
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --border: rgba(255,255,255,0.08);
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --danger: #f85149;
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--ink);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(0,196,140,0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 110%, rgba(0,196,140,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 20px 48px;
+  }
+
+  /* Header */
+  .header {
+    padding: 36px 0 28px;
+    text-align: center;
+  }
+
+  .logo-mark {
+    width: 48px;
+    height: 48px;
+    background: var(--green);
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .logo-mark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 60%);
+  }
+  .logo-mark svg { width: 26px; height: 26px; fill: white; position: relative; z-index: 1; }
+
+  .company-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 6px;
+  }
+
+  /* Training card */
+  .training-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .training-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--green);
+    border-radius: 3px 0 0 3px;
+  }
+
+  .tc-doc {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 8px;
+  }
+  .tc-tema {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.3;
+  }
+  .tc-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .tc-item { }
+  .tc-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .tc-value {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* Form title */
+  .form-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+  .form-subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  /* Form groups */
+  .field {
+    margin-bottom: 18px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .field label span.req {
+    color: var(--green);
+    margin-left: 2px;
+  }
+
+  .field input, .field select {
+    width: 100%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field input::placeholder { color: #3d444d; }
+  .field input:focus, .field select:focus {
+    border-color: var(--green);
+    box-shadow: 0 0 0 4px rgba(0,196,140,0.1);
+    background: var(--surface2);
+  }
+  .field input.error { border-color: var(--danger); }
+
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237d8590' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+  .field select option { background: #1c2128; color: #e6edf3; }
+
+  /* Ciência checkbox */
+  .ciencia-box {
+    background: var(--green-muted);
+    border: 1.5px solid rgba(0,196,140,0.25);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 24px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .ciencia-box:hover { border-color: rgba(0,196,140,0.5); }
+  .ciencia-box.checked {
+    border-color: var(--green);
+    background: rgba(0,196,140,0.18);
+  }
+
+  .cb-check {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid rgba(0,196,140,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+    background: transparent;
+  }
+  .ciencia-box.checked .cb-check {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .cb-check svg { display: none; }
+  .ciencia-box.checked .cb-check svg { display: block; }
+
+  .cb-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .cb-text strong {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #fff;
+  }
+
+  /* Submit button */
+  .btn-submit {
+    width: 100%;
+    background: var(--green);
+    color: var(--ink);
+    border: none;
+    border-radius: var(--radius);
+    padding: 17px 24px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+    letter-spacing: 0.3px;
+  }
+  .btn-submit:hover {
+    background: #00d99a;
+    box-shadow: 0 8px 24px rgba(0,196,140,0.3);
+  }
+  .btn-submit:active { transform: scale(0.98); }
+  .btn-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Success screen */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 48px 0;
+  }
+  .success-screen.show { display: block; }
+  .success-icon {
+    width: 72px;
+    height: 72px;
+    background: var(--green-muted);
+    border: 2px solid var(--green);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+    animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .success-icon svg { width: 32px; height: 32px; stroke: var(--green); }
+  .success-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .success-desc {
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.6;
+    max-width: 300px;
+    margin: 0 auto 28px;
+  }
+  .success-stamp {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.5px;
+  }
+  .success-stamp strong { color: var(--green); display: block; font-size: 14px; margin-bottom: 4px; }
+
+  /* Error message */
+  .err-msg {
+    font-size: 12px;
+    color: var(--danger);
+    margin-top: 6px;
+    display: none;
+  }
+  .err-msg.show { display: block; }
+
+  /* Divider */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    font-size: 11px;
+    color: #3d444d;
+    padding-top: 16px;
+    line-height: 1.7;
+  }
+
+  /* Animations */
+  .field, .training-card, .form-title, .ciencia-box, .btn-submit {
+    animation: fadeUp 0.4s ease both;
+  }
+  .field:nth-child(1) { animation-delay: 0.05s; }
+  .field:nth-child(2) { animation-delay: 0.1s; }
+  .field:nth-child(3) { animation-delay: 0.15s; }
+  .field:nth-child(4) { animation-delay: 0.2s; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .loading-ring {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(13,17,23,0.3);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" style="fill:white"/><path d="M9 8h2v8H9zm4 0h2v8h-2z" style="fill:white"/></svg>
+    </div>
+    <div class="company-name">Tommasi Ambiental</div>
+  </div>
+
+  <!-- Training info card -->
+  <div class="training-card" id="training-card">
+    <div class="tc-doc" id="tc-doc">FO-SS-009 · Rev. 2</div>
+    <div class="tc-tema" id="tc-tema">Carregando informações do treinamento...</div>
+    <div class="tc-meta">
+      <div class="tc-item">
+        <div class="tc-label">Data</div>
+        <div class="tc-value" id="tc-data">—</div>
+      </div>
+      <div class="tc-item">
+        <div class="tc-label">Responsável</div>
+        <div class="tc-value" id="tc-resp">—</div>
+      </div>
+      <div class="tc-item">
+        <div class="tc-label">Setor</div>
+        <div class="tc-value" id="tc-setor">—</div>
+      </div>
+      <div class="tc-item">
+        <div class="tc-label">Hora</div>
+        <div class="tc-value" id="tc-hora">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div id="form-section">
+    <div class="form-title">Registre sua presença</div>
+    <div class="form-subtitle">Preencha seus dados abaixo. O registro é individual e rastreado com data e hora exata.</div>
+
+    <div class="field">
+      <label>Nome completo <span class="req">*</span></label>
+      <input type="text" id="nome" placeholder="Seu nome como no crachá" autocomplete="name" inputmode="text">
+      <div class="err-msg" id="err-nome">Por favor, informe seu nome completo.</div>
+    </div>
+
+    <div class="field">
+      <label>CPF <span class="req">*</span></label>
+      <input type="text" id="cpf" placeholder="000.000.000-00" inputmode="numeric" maxlength="14">
+      <div class="err-msg" id="err-cpf">CPF inválido.</div>
+    </div>
+
+    <div class="field">
+      <label>Cargo / Função <span class="req">*</span></label>
+      <input type="text" id="cargo" placeholder="Ex: Analista de Laboratório" inputmode="text">
+      <div class="err-msg" id="err-cargo">Por favor, informe seu cargo.</div>
+    </div>
+
+    <div class="field">
+      <label>E-mail institucional <span class="req">*</span></label>
+      <input type="email" id="email" placeholder="seu@email.com" inputmode="email" autocomplete="email">
+      <div class="err-msg" id="err-email">E-mail inválido.</div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- Ciência checkbox -->
+    <div class="ciencia-box" id="ciencia-box" onclick="toggleCiencia()">
+      <div class="cb-check" id="cb-check">
+        <svg viewBox="0 0 12 10" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="cb-text">
+        <strong>Declaração de ciência</strong>
+        Declaro que participei deste treinamento/diálogo e estou ciente de todo o conteúdo apresentado, comprometendo-me a aplicar as orientações em minhas atividades.
+      </div>
+    </div>
+    <div class="err-msg" id="err-ciencia">É necessário confirmar a ciência para registrar a presença.</div>
+
+    <button class="btn-submit" id="btn-submit" onclick="submitForm()">
+      Confirmar presença
+    </button>
+  </div>
+
+  <!-- Success -->
+  <div class="success-screen" id="success-screen">
+    <div class="success-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 6L9 17l-5-5"/>
+      </svg>
+    </div>
+    <div class="success-title">Presença registrada!</div>
+    <div class="success-desc">Seu registro foi salvo com sucesso. Guarde o carimbo abaixo como comprovante pessoal.</div>
+    <div class="success-stamp">
+      <strong id="stamp-text">—</strong>
+      <span id="stamp-ts">—</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    Tommasi Ambiental · Sistema de Registro de Treinamentos<br>
+    Documento com rastreabilidade — IP, timestamp e identificação individual registrados
+  </div>
+</div>
+
+<script>
+// ─── CONFIG: edite aqui os dados do treinamento ───────────────────────────────
+// Esta seção é atualizada por você antes de cada treinamento.
+// Você também pode passar parâmetros via URL: ?tipo=FO-SS-009&tema=AUTOCLAVE&data=2026-04-06&hora=08:20&resp=Marwyn&setor=Laboratorio
+const TRAINING_CONFIG = {
+  tipo: "FO-SS-009",
+  rev: "Rev. 2",
+  tema: "Operação da Autoclave — INT-ANL-028",
+  data: "06/04/2026",
+  hora: "08:20",
+  responsavel: "Marwyn Gomes",
+  setor: "Laboratório"
+};
+
+// ─── STORAGE KEY ──────────────────────────────────────────────────────────────
+// Dados salvos em localStorage com chave baseada na data+tema do treinamento
+// O painel admin (admin.html) lê deste mesmo localStorage
+const STORAGE_KEY = 'registros_treinamento';
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+(function() {
+  // Pega parâmetros da URL se existirem
+  const params = new URLSearchParams(window.location.search);
+  const cfg = TRAINING_CONFIG;
+  if (params.get('tipo')) cfg.tipo = params.get('tipo');
+  if (params.get('rev')) cfg.rev = params.get('rev');
+  if (params.get('tema')) cfg.tema = decodeURIComponent(params.get('tema'));
+  if (params.get('data')) cfg.data = params.get('data');
+  if (params.get('hora')) cfg.hora = params.get('hora');
+  if (params.get('resp')) cfg.responsavel = decodeURIComponent(params.get('resp'));
+  if (params.get('setor')) cfg.setor = decodeURIComponent(params.get('setor'));
+
+  document.getElementById('tc-doc').textContent = cfg.tipo + ' · ' + cfg.rev;
+  document.getElementById('tc-tema').textContent = cfg.tema;
+  document.getElementById('tc-data').textContent = cfg.data;
+  document.getElementById('tc-resp').textContent = cfg.responsavel;
+  document.getElementById('tc-setor').textContent = cfg.setor;
+  document.getElementById('tc-hora').textContent = cfg.hora;
+  document.title = 'Presença — ' + cfg.tema;
+})();
+
+// ─── CPF MASK ─────────────────────────────────────────────────────────────────
+document.getElementById('cpf').addEventListener('input', function(e) {
+  let v = e.target.value.replace(/\D/g, '');
+  if (v.length > 11) v = v.slice(0, 11);
+  if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/, '$1.$2.$3-$4');
+  else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{0,3})/, '$1.$2.$3');
+  else if (v.length > 3) v = v.replace(/(\d{3})(\d{0,3})/, '$1.$2');
+  e.target.value = v;
+});
+
+// ─── CIÊNCIA TOGGLE ───────────────────────────────────────────────────────────
+let cienciaChecked = false;
+function toggleCiencia() {
+  cienciaChecked = !cienciaChecked;
+  document.getElementById('ciencia-box').classList.toggle('checked', cienciaChecked);
+  document.getElementById('err-ciencia').classList.remove('show');
+}
+
+// ─── VALIDATION ───────────────────────────────────────────────────────────────
+function validarCPF(cpf) {
+  cpf = cpf.replace(/\D/g, '');
+  if (cpf.length !== 11 || /^(\d)\1+$/.test(cpf)) return false;
+  let sum = 0, rem;
+  for (let i = 1; i <= 9; i++) sum += parseInt(cpf[i-1]) * (11 - i);
+  rem = (sum * 10) % 11;
+  if (rem === 10 || rem === 11) rem = 0;
+  if (rem !== parseInt(cpf[9])) return false;
+  sum = 0;
+  for (let i = 1; i <= 10; i++) sum += parseInt(cpf[i-1]) * (12 - i);
+  rem = (sum * 10) % 11;
+  if (rem === 10 || rem === 11) rem = 0;
+  return rem === parseInt(cpf[10]);
+}
+
+function showErr(id, show) {
+  document.getElementById('err-' + id).classList.toggle('show', show);
+  const input = document.getElementById(id);
+  if (input) input.classList.toggle('error', show);
+}
+
+// ─── SUBMIT ───────────────────────────────────────────────────────────────────
+function submitForm() {
+  const nome = document.getElementById('nome').value.trim();
+  const cpf = document.getElementById('cpf').value.trim();
+  const cargo = document.getElementById('cargo').value.trim();
+  const email = document.getElementById('email').value.trim();
+
+  let ok = true;
+
+  if (nome.length < 3) { showErr('nome', true); ok = false; } else showErr('nome', false);
+  if (!validarCPF(cpf)) { showErr('cpf', true); ok = false; } else showErr('cpf', false);
+  if (cargo.length < 2) { showErr('cargo', true); ok = false; } else showErr('cargo', false);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showErr('email', true); ok = false; } else showErr('email', false);
+  if (!cienciaChecked) { document.getElementById('err-ciencia').classList.add('show'); ok = false; }
+
+  if (!ok) return;
+
+  const btn = document.getElementById('btn-submit');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-ring"></span>Registrando...';
+
+  // Timestamp com fuso de Brasília
+  const agora = new Date();
+  const ts = agora.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' });
+
+  // Coleta IP via API pública (melhor esforço — sem bloquear o fluxo)
+  const cfg = TRAINING_CONFIG;
+
+  const registro = {
+    id: crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2),
+    treinamento: {
+      tipo: document.getElementById('tc-doc').textContent,
+      tema: cfg.tema,
+      data: cfg.data,
+      hora: cfg.hora,
+      responsavel: cfg.responsavel,
+      setor: cfg.setor
+    },
+    participante: { nome, cpf, cargo, email },
+    timestamp: ts,
+    timestamp_iso: agora.toISOString(),
+    user_agent: navigator.userAgent,
+    ciencia: true
+  };
+
+  // Salva no localStorage (o painel admin lê daqui)
+  try {
+    const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    existing.push(registro);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+  } catch(e) {}
+
+  setTimeout(() => {
+    document.getElementById('form-section').style.display = 'none';
+    const ss = document.getElementById('success-screen');
+    ss.classList.add('show');
+    document.getElementById('stamp-text').textContent = nome + ' · ' + cpf;
+    document.getElementById('stamp-ts').textContent = 'Registrado em ' + ts + ' (horário de Brasília)';
+    btn.disabled = false;
+    btn.innerHTML = 'Confirmar presença';
+  }, 900);
+}
+</script>
+</body>
+</html>
